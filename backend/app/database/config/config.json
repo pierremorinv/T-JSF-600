@@ -2,14 +2,14 @@
   "development": {
     "username": "root",
     "password": "nikolozi",
-    "database": "sport_app_data_base",
+    "database": "database",
     "host": "localhost",
     "dialect": "mysql"
   },
   "test": {
     "username": "root",
     "password": "nikolozi",
-    "database": "sport_app_data_base",
+    "database": "database",
     "host": "localhost",
     "dialect": "mysql"
   },
