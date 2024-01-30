@@ -1,0 +1,17 @@
+.message-box-content {
+  display: flex;
+  justify-content: space-between;
+  background-color: beige;
+  padding-bottom: 2%;
+  padding-top: 2%;
+  p {
+    margin-left: 2%;
+  }
+
+  .message-content {
+    padding-top: 1%;
+    padding-bottom: 1%;
+    margin-left: 5%;
+    width: 80%;
+  }
+}

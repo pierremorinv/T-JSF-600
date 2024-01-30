@@ -1,0 +1,22 @@
+.main-message-container {
+  border: 1px solid black;
+  border-left: none;
+  background-color: bisque;
+  height: 670px;
+  .main-message-content {
+    background-color: ghostwhite;
+    border-radius: 10px;
+    -webkit-border-radius: 10px;
+    -moz-border-radius: 10px;
+    -ms-border-radius: 10px;
+    -o-border-radius: 10px;
+    padding-left: 2%;
+    margin-left: 2%;
+    width: 45%;
+    margin-top: 1%;
+    border: 1px solid black;
+    p: {
+      margin: 1%;
+    }
+  }
+}

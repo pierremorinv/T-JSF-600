@@ -1,6 +1,32 @@
 .section-side-bar {
+  padding-top: 2%;
   border: 1px solid black;
   width: 20%;
-  height: 1200px;
-  background-color: grey;
+  height: 870px;
+  background-color: beige;
+  h2 {
+    padding-left: 2%;
+  }
+  div {
+    ul {
+      padding: 0%;
+      li {
+        padding-left: 2%;
+        font-size: 22px;
+
+        margin-bottom: 2%;
+        border-right: none;
+        display: block;
+        list-style-type: none;
+        transition: 0.2s;
+        -webkit-transition: 0.2s;
+        -moz-transition: 0.2s;
+        -ms-transition: 0.2s;
+        -o-transition: 0.2s;
+      }
+      li:hover {
+        background-color: green;
+      }
+    }
+  }
 }

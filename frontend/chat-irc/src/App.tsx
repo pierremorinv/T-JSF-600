@@ -11,10 +11,18 @@ const App: React.FC = () => (
 		<Routes>
 			<Route path="/chat" element={<Chat />} />
 			<Route path="/join" element={<Join />} />
+       <div className="app">
+      <SideBar></SideBar>
+      <div className="message-section">
+        {/* <ChatBox></ChatBox> */}
+        <InterfaceMessage></InterfaceMessage>
+        <MainMessage></MainMessage>
+        <MessageBox></MessageBox>
+      </div>
+    </div>
 		</Routes>
 	</BrowserRouter>
 );
-
 
 
 export default App;
