@@ -1,9 +1,13 @@
 import React from "react";
+import "./style/App.scss";
+import ChatBox from "./components/ChatBox";
+import SideBar from "./components/SideBar";
 
 const App = () => {
   return (
     <div>
-      <h1>Chat IRC</h1>
+      <SideBar></SideBar>
+      {/* <ChatBox></ChatBox> */}
     </div>
   );
 };
