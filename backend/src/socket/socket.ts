@@ -32,10 +32,20 @@ export class ServerSocket {
 
   StartListeners = (socket: Socket) => {
     console.log("a user connected");
+    console.log(socket.id);
 
     //join room user
     socket.on("join", (user: User, callback) => {
-      console.log("user join");
+      console.log("user join room");
+      console.log(user);
+      //on vérifie si le nom d'utilisateur n'est pas déjà pris
+      const existingUser = this.users.find(
+        (u) =>  u.name === user.name
+      );
+      if (existingUser) {
+        return callback("Username is taken");
+      }
+      //on ajoute l'utilisateur à la liste des users
       user.id = socket.id;
       this.users.push(user);
       socket.join(user.room);
@@ -54,9 +64,32 @@ export class ServerSocket {
     socket.on("sendMessage", (message: string, callback: any) =>
       this.sendMessage(socket, message, callback)
     );
+    socket.on("privateMessage",(message: string, callback: any,destination : string) => this.privateMessage(socket, message, callback,destination));
 
     socket.on("disconnect", () => this.Disconnect(socket));
   };
+
+  privateMessage = (socket: Socket, message: string, callback: any,destination : string) => { 
+    console.log("message: " + message);
+    const user: User | undefined = this.users.find(
+      (user) => user.id === socket.id
+    );
+    if (!user) {
+      //Si pas de user trouvé avec l'id socket.id
+      console.log("No user found with the given id");
+      return;
+    }
+    const userDestination: User | undefined = this.users.find(
+      (user) => user.name === destination
+    );
+    if (!userDestination) {
+      //Si pas de user trouvé avec l'id socket.id
+      console.log("No user found with the given name");
+      return;
+    }
+    //on emet un evenement au client maintenant de le recevoir
+    this.io.to(userDestination?.id).emit("privateMessage", { user: user?.name, text: message });
+  }
 
   sendMessage = (socket: Socket, message: string, callback: any) => {
     console.log("message: " + message);
@@ -71,7 +104,7 @@ export class ServerSocket {
     this.io.to(user?.room).emit("message", { user: user?.name, text: message });
   };
 
-  Disconnect = (socket :Socket) => {
+  Disconnect = (socket: Socket) => {
     console.log("user disconnected");
     const user: User | undefined = this.users.find(
       (user) => user.id === socket.id
@@ -81,7 +114,16 @@ export class ServerSocket {
       console.log("No user found with the given id");
       return;
     }
-    this.io.to(user.room).emit('message', { user: 'Admin', text: `${user.name} has left.` });
-    this.io.to(user.room).emit('roomData', { room: user.room, users: this.users.filter((user) => user.room === user.room)});
-  }
+    //on supprime de la liste des users l'utilisateur qui vient de se déconnecter
+    this.users = this.users.filter((user) => user.id !== socket.id);
+    this.io
+      .to(user.room)
+      .emit("message", { user: "Admin", text: `${user.name} has left.` });
+    this.io
+      .to(user.room)
+      .emit("roomData", {
+        room: user.room,
+        users: this.users.filter((user) => user.room === user.room),
+      });
+  };
 }

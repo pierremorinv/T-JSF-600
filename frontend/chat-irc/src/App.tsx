@@ -1,15 +1,17 @@
 import React from "react";
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import "./style/App.scss";
-import ChatBox from "./components/ChatBox";
-import SideBar from "./components/SideBar";
-import InterfaceMessage from "./components/InterfaceMessage";
+import Chat from "./components/chat-test/chat";
+import Join from './components/join-test/join';
+import { useLocation } from 'react-router-dom';
 
-import MessageBox from "./components/MessageBox";
-import MainMessage from "./components/MainMessage";
 
-const App = () => {
-  return (
-    <div className="app">
+const App: React.FC = () => (
+	<BrowserRouter>
+		<Routes>
+			<Route path="/chat" element={<Chat />} />
+			<Route path="/join" element={<Join />} />
+       <div className="app">
       <SideBar></SideBar>
       <div className="message-section">
         {/* <ChatBox></ChatBox> */}
@@ -18,7 +20,9 @@ const App = () => {
         <MessageBox></MessageBox>
       </div>
     </div>
-  );
-};
+		</Routes>
+	</BrowserRouter>
+);
+
 
 export default App;
