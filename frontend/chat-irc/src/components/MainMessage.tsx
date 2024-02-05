@@ -1,25 +1,23 @@
 import React from "react";
+import { Message } from "../pages/Main-page";
 
-const MainMessage = () => {
+
+interface MainMessageProps {
+  messages: Message[];
+}
+
+
+
+const MainMessage: React.FC<MainMessageProps> = ({ messages}) => {
   return (
     <div className="main-message-container">
-      <div className="main-message-content">
-        <p>User 1</p>
-        <p>Test Message 1 </p>
+    {messages.map((message, index) => (
+      <div className="main-message-content" key={index}>
+        <p>{message.user}</p>
+        <p>{message.text}</p>
       </div>
-      <div className="main-message-content">
-        <p>User 2</p>
-        <p>Test Message 2</p>
-      </div>
-      <div className="main-message-content">
-        <p>User 3</p>
-        <p>Test Message 3 </p>
-      </div>
-      <div className="main-message-content">
-        <p>User 4</p>
-        <p>Test Message 4</p>
-      </div>
-    </div>
+    ))}
+  </div>
   );
 };
 

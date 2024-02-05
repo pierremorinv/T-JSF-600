@@ -23,10 +23,18 @@ const Chat: React.FC = () => {
   const [user, setUser] = useState<User>();
 
   useEffect(() => {
+    console.log("useffect socket")
+    // Connexion initiale au socket
     socket = io(ENDPOINT);
-  }, []);
+
+    // Nettoyage : fermer la connexion lorsque le composant est démonté
+
+  }, []); // Exécuté une seule fois lors du montage du composant
+
 
   useEffect(() => {
+
+    console.log("useffect monted")
     const { name, room } = queryString.parse(location.search) as {
       name: string;
       room: string;
@@ -40,8 +48,6 @@ const Chat: React.FC = () => {
       room: chambre,
     });
 
-    console.log(name, room);
-
     socket.emit(
       "join",
       { id: " ", name: name, room: room },
@@ -54,6 +60,7 @@ const Chat: React.FC = () => {
   }, [location.search]);
 
   useEffect(() => {
+    console.log("useffect message")
     socket.on("message", (message: string) => {
       console.log(message);
       console.log("message");

@@ -1,13 +1,23 @@
 import React from "react";
 
-const MessageBox = () => {
+interface MessageBoxProps {
+  sendMessage: (event: React.FormEvent) => void;
+  message: string;
+  setMessage: (message: string) => void;
+}
+
+const MessageBox  : React.FC<MessageBoxProps>= ({sendMessage,message,setMessage}) => {
   return (
     <div className="message-box-content">
-      <input
-        placeholder="ecrivez votre message ici"
-        className="message-content"
-      ></input>
-      <button className="message-button">☑️</button>
+      <form onSubmit={e => sendMessage(e)}>
+        <input
+          placeholder="ecrivez votre message ici"
+          className="message-content"
+          value={message}
+          onChange={(event) => setMessage(event.target.value)}
+        ></input>
+        <button className="message-button" type="submit">☑️</button>
+      </form>
     </div>
   );
 };
