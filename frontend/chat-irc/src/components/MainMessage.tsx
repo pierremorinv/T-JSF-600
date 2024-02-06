@@ -1,5 +1,5 @@
 import React from "react";
-import { Message } from "../pages/Main-page";
+import { Message } from "../features/interfaces";
 
 
 interface MainMessageProps {

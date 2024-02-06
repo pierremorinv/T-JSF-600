@@ -1,29 +1,41 @@
 import { Server as HttpServer } from "http";
 import { Socket, Server } from "socket.io";
+import User from "../interfaces/User";
+import UserPrivate from "../interfaces/UserPrivate";
+import Message from "../interfaces/Message";
 
-interface User {
-  id: string;
-  name: string;
-  room: string | null | undefined;
-}
-
-interface UserPrivate extends User {
-  destination: string;
-}
-
-export interface Message {
-  user: string;
-  text: string;
-}
-
-//ici j'utilis singleton pour avoir une seule instance de socket dans tout le programme
+/*
+ * Use of singleton pattern to avoid multiple instances of the server socket
+ * This class is used to manage the socket server
+ * It contains the list of users and rooms
+ * It also contains the methods to manage the socket events
+ * The server socket is created in the server.ts file
+ * The server socket is used to manage the socket events in the group chat
+ * The server socket is used to manage the socket events in the private chat
+ */
 export class ServerSocket {
+  /*
+   * The instance of the server socket
+   * It is used to avoid multiple instances of the server socket
+   * It is used to access the server socket from other files
+   * It is used to access the server socket from the server.ts file
+   */
   public static instance: ServerSocket;
+  /*
+   * The server socket
+   * It is used to manage the socket events
+   * It is used to manage the socket events in the group chat
+   * It is used to manage the socket events in the private chat
+   */
   public io: Server;
-
   public users: User[] = [];
   public rooms: string[] = [];
 
+  /*
+   * The constructor of the server socket
+   * It is used to create the server socket
+   * It is used to create the server socket in the server.ts file
+   */
   constructor(server: HttpServer) {
     ServerSocket.instance = this;
     this.io = new Server(server, {
@@ -35,18 +47,33 @@ export class ServerSocket {
         origin: "*",
       },
     });
-
+    /*
+     * The method to start the listeners
+     * It is used to start the listeners
+     * It is used to start the listeners when a user connects
+     * It is used to start the listeners when a user connects to the server socket
+     * use function startListeners to start the listeners
+     */
     this.io.on("connect", this.StartListeners);
   }
-
+  /**
+   * accept socket as parameter and returns void
+   * @param socket
+   */
   StartListeners = (socket: Socket) => {
-    console.log("a user connected");
-    console.log(socket.id);
+    console.log("A user connected to the server socket");
+    console.log(socket.id + " connected");
 
     // ======================  join room user ======================
+    /*
+     * The method to join a room
+     * It is used to join a room
+     * It is used to join a room when a user connects
+     * accepts user and callback as parameters and returns void
+     */
     socket.on("join", (user: User, callback) => {
-      console.log("user join room");
-      console.log(user);
+      console.log("A user joined the room");
+      console.log(user + " joined the room");
       //on vérifie si le nom d'utilisateur n'est pas déjà pris
       const existingUser = this.users.find((u) => u.name === user.name);
       if (existingUser) {
@@ -56,29 +83,40 @@ export class ServerSocket {
       user.id = socket.id;
       this.users.push(user);
       if (user.room) {
+        //socket join is for joining a room in socket.io
         socket.join(user.room);
       }
+      //on emet un evenement au client maintenant de le recevoir
       socket.emit("message", {
         user: "admin",
         text: `${user.name}, welcome to room ${user.room}`,
       });
+      //on emet un evenement à tous les clients sauf celui qui vient de se connecter
       if (user.room) {
-        socket.broadcast
-          .to(user.room)
-          .emit("message", {
-            user: "admin",
-            text: `${user.name}, has joined!`,
-          });
+        socket.broadcast.to(user.room).emit("message", {
+          user: "admin",
+          text: `${user.name}, has joined!`,
+        });
+        //this io .to is for sending a message to a room in socket.io and emit is for sending a message to all the clients in the room
         this.io.to(user.room).emit("users", this.users);
       }
+      
+      socket.on("sendMessage", (message: string, callback) => {
+        this.roomMessage(socket, message, callback);
+      });
 
       callback();
     });
 
     // ======================  join private room ======================
+    /**
+     * It is used to join a private room when a user connects
+     * accepts user and callback as parameters and returns void
+     * use function joinPrivate to join a private room
+     */
     socket.on("joinPrivate", (user: UserPrivate, callback) => {
-      console.log("user join private conversation");
-      console.log(user);
+      console.log("User joined the private room");
+      console.log(user + " joined the private room");
       //on vérifie si le nom d'utilisateur n'est pas déjà pris
       const existingUser = this.users.find((u) => u.name === user.name);
       if (existingUser) {
@@ -88,78 +126,79 @@ export class ServerSocket {
       user.id = socket.id;
       user.room = undefined;
       this.users.push(user);
-      console.log(this.users);
       callback();
     });
-
-    //sockket qui ecoute les envoies du message pour le diffuser à tous les utilisateurs room
-    socket.on("sendMessage", (message: string, callback: any) =>
-      this.sendMessage(socket, message, callback)
-    );
-
     //socket qui ecoute les envoies du message pour le diffuser à un seul utilisateur
+    /*
+     * It is used to send a private message when a user connects
+     * accepts user and callback as parameters and returns void
+     * use function privateMessage to send a private message and listen data from user contains message and destination
+     */
     socket.on(
       "privateMessage",
       (data: { message: string; destination: string }, callback: any) => {
         this.privateMessage(socket, data.message, callback, data.destination);
       }
     );
-
     socket.on("disconnect", () => this.Disconnect(socket));
   };
 
-  // ======================  private message ======================
+  roomMessage = (socket: Socket, message: string, callback: () => void) => {
+    const user = this.users.find((user) => user.id === socket.id);
+    if (user) {
+      if (user.room)
+        this.io
+          .to(user.room)
+          .emit("message", { user: user.name, text: message });
+    }
+    callback();
+  };
+
+  /**
+   * @param socket
+   * @param message
+   * @param callback
+   * @param destination
+   * @returns
+   * use function privateMessage to send a private message
+   * The method to send a private message
+   */
   privateMessage = (
     socket: Socket,
     message: string,
-    callback: any,
+    callback: (error: any, data: any) => void,
     destination: string
   ) => {
-    console.log("message: " + message);
     const user: User | undefined = this.users.find(
       (user) => user.id === socket.id
     );
-    console.log(socket.id);
-    console.log(this.users);
+
     if (!user) {
-      //Si pas de user trouvé avec l'id socket.id
-      console.log("No user found with the given id");
-      return;
+      // If no user is found with the given socket ID, pass an error to the callback
+      return callback("No user found with the given id", null);
     }
+
     const userDestination: User | undefined = this.users.find(
       (user) => user.name === destination
     );
+
     if (!userDestination) {
-      //Si pas de user trouvé avec l'id socket.id
-      console.log("No user found with the given name");
-      return;
+      // If no user is found with the given name, pass an error to the callback
+      return callback("No user found with the given name", null);
     }
-    //on emet un evenement au client maintenant de le recevoir
+
+    // Emit an event to the client
     this.io
       .to(userDestination?.id)
       .emit("privateMessage", { user: user?.name, text: message });
-    const messageToSave = {
-      user : user.name,
-      text : message,
-    }
-    callback(messageToSave)
-  };
 
-  // ======================  send message room ======================
-  sendMessage = (socket: Socket, message: string, callback: any) => {
-    console.log("message: " + message);
-    const user: User | undefined = this.users.find(
-      (user) => user.id === socket.id
-    );
-    if (!user) {
-      //Si pas de user trouvé avec l'id socket.id
-      console.log("No user found with the given id");
-      return;
-    }
-    if (user.room)
-      this.io
-        .to(user?.room)
-        .emit("message", { user: user?.name, text: message });
+    const messageToSave = {
+      user: user.name,
+      text: message,
+    };
+
+    // If there's no error, pass null as the first argument to the callback
+    callback(null, messageToSave);
   };
 
   // ======================  disconnect user ======================

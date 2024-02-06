@@ -1,32 +1,17 @@
 import React from "react";
-import SideBar from "../components/SideBar";
-import ChatBox from "../components/ChatBox";
-import InterfaceMessage from "../components/InterfaceMessage";
-import MainMessage from "../components/MainMessage";
-import MessageBox from "../components/MessageBox";
+import MainMessage from "../../components/MainMessage";
+import MessageBox from "../../components/MessageBox";
 import { useLocation } from "react-router-dom"; // Add this line
 import { useState, useEffect } from "react";
 import queryString from "query-string";
-import io, { Socket } from "socket.io-client"; // Importe également le type Socket
-import { User } from "./Main-page";
-//import './Main-page.scss';
+import { Message, UserPrivate, User } from "../interfaces";
+import SocketService from "../../services/Socket-service";
 
 const ENDPOINT = "http://localhost:9001/";
 
-export interface UserPrivate {
-  id: string;
-  name: string;
-  destination: string;
-}
+let SocketServiceInstance: SocketService;
 
-export interface Message {
-  user: string;
-  text: string;
-}
-
-let socket: Socket;
-
-const PrivateMainPage: React.FC = () => {
+const PrivateChat: React.FC = () => {
   //usestate pour le nom et la chambre et le reste =============================================
   const location = useLocation(); // Add this line
   const [nom, setName] = useState<string>("");
@@ -40,13 +25,15 @@ const PrivateMainPage: React.FC = () => {
   useEffect(() => {
     console.log("useffect socket");
     // Connexion initiale au socket
-    socket = io(ENDPOINT);
+    SocketServiceInstance = SocketService.getInstanceIO();
 
     // Nettoyage : fermer la connexion lorsque le composant est démonté
+    return () => {
+      SocketServiceInstance.closeInstanceIO();
+    };
   }, []); // Exécuté une seule fois lors du montage du composant
 
   useEffect(() => {
-    console.log("useffect monted");
     const { name, destination } = queryString.parse(location.search) as {
       name: string;
       destination: string;
@@ -60,9 +47,9 @@ const PrivateMainPage: React.FC = () => {
       destination: destination,
     });
 
-    socket.emit(
-      "joinPrivate",
-      { id: " ", name: name, destination: destination },
+    SocketServiceInstance.joinPrivateChat(
+      name,
+      destination,
       (error: string) => {
         if (error) {
           alert(error);
@@ -72,50 +59,44 @@ const PrivateMainPage: React.FC = () => {
   }, [location.search]);
 
   useEffect(() => {
-    console.log("useffect message");
-    socket.on("privateMessage", (message: Message) => {
-      console.log(message);
-      console.log("message");
+    SocketServiceInstance.listenOnPrivateMessage((message: Message) => {
       setMessages((messages) => [...messages, message]);
     });
 
-    socket.on("users", (users: User[]) => {
-      console.log(users);
+    SocketServiceInstance.listenUsersActive((users: User[]) => {
       setUsers(users);
     });
   }, []);
 
   const sendMessage = (event: React.FormEvent) => {
     event.preventDefault();
-
     if (message && destination) {
-      console.log(message);
-      socket.emit(
-        "privateMessage",
-        { message, destination },
-        (message: Message) => {
-          if (message) {
-            setMessages((messages) => [...messages,message])
+      SocketServiceInstance.sendPrivateMessage(
+        message,
+        destination,
+        (error: any | null, message: Message | null) => {
+          if (error) {
+            // Handle the error
+            console.error(error);
+          } else {
+            if (message) setMessages((messages) => [...messages, message]);
           }
         }
       );
+      setMessage("");
     }
   };
 
   return (
-    <div className="app">
-      <SideBar></SideBar>
-      <div className="message-section">
-        <InterfaceMessage></InterfaceMessage>
-        <MainMessage messages={messages}></MainMessage>
-        <MessageBox
-          message={message}
-          setMessage={setMessage}
-          sendMessage={sendMessage}
-        ></MessageBox>
-      </div>
+    <div className="">
+      <MainMessage messages={messages}></MainMessage>
+      <MessageBox
+        message={message}
+        setMessage={setMessage}
+        sendMessage={sendMessage}
+      ></MessageBox>
     </div>
   );
 };
 
-export default PrivateMainPage;
+export default PrivateChat;
