@@ -1,0 +1,39 @@
+services:
+  database:
+    image: mysql:8.0
+    volumes:
+      - mysqldata:/var/lib/mysql
+    environment:
+      - MYSQL_ROOT_PASSWORD=foobarbaz
+    networks:
+      - backend
+    ports:
+      - 3306:3306
+    restart: unless-stopped
+  api-node:
+    image: api-node
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    init: true
+    depends_on:
+      - database
+    environment:
+      - DATABASE_URL=mysql://root:foobarbaz@database:3306/mysql
+    volumes:
+      - type: bind
+        source: ./backend
+        target: /usr/src/app/
+    networks:
+      - frontend
+      - backend
+    ports:
+      - 9001:9001
+    restart: unless-stopped
+
+networks:
+  frontend:
+  backend:
+
+volumes:
+  mysqldata:
