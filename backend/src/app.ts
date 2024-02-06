@@ -2,8 +2,7 @@ import { Application } from "express";
 import bodyParser from "body-parser";
 import cors from "cors";
 import express from "express";
-import { v4 } from "uuid";
-import { initDb, sequelize } from "./database/sequelize"; // Importez initDb
+const db = require("./models");
 
 /* initialisation de la class app qui va contenir le express normalement plus besoin de toucher */
 class App {
@@ -15,12 +14,14 @@ class App {
     this.initDatabase();
   }
   private async initDatabase() {
-    try {
-      await initDb();
-      console.log("Database initialized successfully");
-    } catch (error) {
-      console.error("Error initializing database: ", error);
-    }
+    db.sequelize
+      .authenticate()
+      .then(() => {
+        console.log("Connection has been established successfully.");
+      })
+      .catch((err : any) => {
+        console.error("Unable to connect to the database:", err);
+      });
   }
   private setConfig() {
     // Allows us to receive requests with data in json format
