@@ -1,4 +1,11 @@
-import { Model, Optional } from "sequelize";
+import {
+  Model,
+  Optional,
+  DataTypes,
+  BelongsToMany,
+  Sequelize,
+} from "sequelize";
+import { User } from "./User";
 
 interface RoomAttributes {
   id: number;
@@ -16,7 +23,8 @@ class Room
   public date!: Date;
   public name!: string;
 }
-module.exports = (sequelize: any, DataTypes: any) => {
+
+const initializeRoom = (sequelize: Sequelize) => {
   Room.init(
     {
       id: {
@@ -40,4 +48,8 @@ module.exports = (sequelize: any, DataTypes: any) => {
   );
 };
 
-export { Room };
+const associateRoom = () => {
+  Room.belongsToMany(User, { through: "UserRooms", as: "Users" });
+};
+
+export { Room, initializeRoom, associateRoom };

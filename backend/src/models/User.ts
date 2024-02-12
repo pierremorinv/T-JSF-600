@@ -1,4 +1,10 @@
-import { Model, Optional } from "sequelize";
+import {
+  Model,
+  Optional,
+  DataTypes,
+  BelongsToMany,
+  Sequelize,
+} from "sequelize";
 import { Message } from "./Message";
 import { Room } from "./Room";
 
@@ -18,7 +24,8 @@ class User
   public date!: Date;
   public username!: string;
 }
-module.exports = (sequelize: any, DataTypes: any) => {
+
+const initializeUser = (sequelize: Sequelize) => {
   User.init(
     {
       id: {
@@ -41,10 +48,10 @@ module.exports = (sequelize: any, DataTypes: any) => {
     }
   );
 };
-User.hasMany(Message, { as: "Messages", foreignKey: "userId" });
-Message.belongsTo(User, { as: "User", foreignKey: "userId" });
 
-User.belongsToMany(Room, { through: "UserRooms", as: "Rooms" });
-Room.belongsToMany(User, { through: "UserRooms", as: "Users" });
+const associateUser = () => {
+  User.hasMany(Message, { as: "Messages", foreignKey: "userId" });
+  User.belongsToMany(Room, { through: "UserRooms", as: "Rooms" });
+};
 
-export { User };
+export { User, initializeUser, associateUser };

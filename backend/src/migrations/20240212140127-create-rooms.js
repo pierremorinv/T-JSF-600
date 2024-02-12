@@ -1,14 +1,19 @@
 "use strict";
+
 module.exports = {
   up: async (queryInterface, Sequelize) => {
-    await queryInterface.createTable("users", {
+    await queryInterface.createTable("rooms", {
       id: {
         allowNull: false,
         autoIncrement: true,
         primaryKey: true,
         type: Sequelize.INTEGER,
       },
-      username: {
+      date: {
+        allowNull: false,
+        type: Sequelize.DATE,
+      },
+      name: {
         allowNull: false,
         type: Sequelize.STRING,
       },
@@ -23,6 +28,6 @@ module.exports = {
     });
   },
   down: async (queryInterface, Sequelize) => {
-    await queryInterface.dropTable("users");
+    await queryInterface.dropTable("rooms");
   },
 };

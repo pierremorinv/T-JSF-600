@@ -3,6 +3,9 @@ import { Socket, Server } from "socket.io";
 import User from "../interfaces/User";
 import UserPrivate from "../interfaces/UserPrivate";
 import Message from "../interfaces/Message";
+import UserService from "../services/UserService";
+import RoomService from "../services/RoomService";
+import MessageService from "../services/MessageService";
 
 /*
  * Use of singleton pattern to avoid multiple instances of the server socket
@@ -71,16 +74,17 @@ export class ServerSocket {
      * It is used to join a room when a user connects
      * accepts user and callback as parameters and returns void
      */
-    socket.on("join", (user: User, callback) => {
+    socket.on("join", async (user: User, callback) => {
       console.log("A user joined the room");
       console.log(user + " joined the room");
       //on vérifie si le nom d'utilisateur n'est pas déjà pris
-      const existingUser = this.users.find((u) => u.name === user.name);
+      const existingUser = await UserService.findUserByName(user.name);
       if (existingUser) {
         return callback("Username is taken");
       }
       //on ajoute l'utilisateur à la liste des users
       user.id = socket.id;
+      await UserService.createUser(user);
       this.users.push(user);
       if (user.room) {
         //socket join is for joining a room in socket.io
@@ -100,7 +104,7 @@ export class ServerSocket {
         //this io .to is for sending a message to a room in socket.io and emit is for sending a message to all the clients in the room
         this.io.to(user.room).emit("users", this.users);
       }
-      
+
       socket.on("sendMessage", (message: string, callback) => {
         this.roomMessage(socket, message, callback);
       });
@@ -114,11 +118,11 @@ export class ServerSocket {
      * accepts user and callback as parameters and returns void
      * use function joinPrivate to join a private room
      */
-    socket.on("joinPrivate", (user: UserPrivate, callback) => {
+    socket.on("joinPrivate", async (user: UserPrivate, callback) => {
       console.log("User joined the private room");
       console.log(user + " joined the private room");
       //on vérifie si le nom d'utilisateur n'est pas déjà pris
-      const existingUser = this.users.find((u) => u.name === user.name);
+      const existingUser = await UserService.findUserByName(user.name);
       if (existingUser) {
         return callback("Username is taken");
       }
@@ -143,17 +147,22 @@ export class ServerSocket {
     socket.on("disconnect", () => this.Disconnect(socket));
   };
 
-  roomMessage = (socket: Socket, message: string, callback: () => void) => {
+  roomMessage = async (
+    socket: Socket,
+    message: string,
+    callback: () => void
+  ) => {
     const user = this.users.find((user) => user.id === socket.id);
     if (user) {
-      if (user.room)
+      if (user.room) {
         this.io
           .to(user.room)
           .emit("message", { user: user.name, text: message });
+        await MessageService.createMessage({ user: user.name, text: message });
+      }
     }
     callback();
   };
-
   /**
    * @param socket
    * @param message
@@ -163,7 +172,7 @@ export class ServerSocket {
    * use function privateMessage to send a private message
    * The method to send a private message
    */
-  privateMessage = (
+  privateMessage = async (
     socket: Socket,
     message: string,
     callback: (error: any, data: any) => void,
@@ -196,6 +205,7 @@ export class ServerSocket {
       user: user.name,
       text: message,
     };
+    await MessageService.createMessage(messageToSave);
 
     // If there's no error, pass null as the first argument to the callback
     callback(null, messageToSave);
