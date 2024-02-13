@@ -1,12 +1,11 @@
-@import "./sideBar.scss";
-@import "./interfaceMessage.scss";
-@import "./MessageBox.scss";
-@import "./ChatBox.scss";
-@import "./MainContent.scss";
+@import "./HomePage.scss";
+@import '@fontsource/roboto/300.css';
+@import '@fontsource/roboto/400.css';
+@import '@fontsource/roboto/500.css';
+
+
 
 .app {
-  display: flex;
+  font-family: Roboto;
 }
-.message-section {
-  width: 100%;
-}
+

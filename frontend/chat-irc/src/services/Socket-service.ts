@@ -123,7 +123,7 @@ class SocketService {
    * It is used to listen for active users when a user connects to the server socket
    */
   public listenUsersActive(callback: (data: any) => void) {
-    this.socket.on("activeUsers", (data: any) => {
+    this.socket.on("users", (data: any) => {
       callback(data);
     });
   }

@@ -5,7 +5,7 @@ import queryString from "query-string";
 import { Message, UserPrivate, User } from "../features/interfaces";
 import SocketService from "../services/Socket-service";
 import GroupeChat from "../features/room-chat/GroupeMessageChat";
-import InterfaceMessage from "../components/InterfaceMessage";
+import InterfaceMessage from "../components/InterfaceMessageMenu";
 
 const ENDPOINT = "http://localhost:9001/";
 
