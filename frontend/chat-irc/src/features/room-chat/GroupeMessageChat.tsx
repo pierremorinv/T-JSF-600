@@ -1,6 +1,6 @@
 import React from "react";
-import MainMessage from "../../components/MainMessage";
-import MessageBox from "../../components/MessageBox";
+import MessageList from "../../components/MessageList";
+import MessageInput from "../../components/MessageInput";
 import { useLocation } from "react-router-dom"; // Add this line
 import { useState, useEffect } from "react";
 import queryString from "query-string";
@@ -77,12 +77,12 @@ const GroupeChat: React.FC = () => {
 
   return (
     <div className="">
-      <MainMessage messages={messages}></MainMessage>
-      <MessageBox
+      <MessageList messages={messages}></MessageList>
+      <MessageInput
         message={message}
         setMessage={setMessage}
         sendMessage={sendMessage}
-      ></MessageBox>
+      ></MessageInput>
     </div>
   );
 };

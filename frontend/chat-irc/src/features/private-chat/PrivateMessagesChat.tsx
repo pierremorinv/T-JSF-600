@@ -1,25 +1,29 @@
 import React from "react";
-import MainMessage from "../../components/MainMessage";
-import MessageBox from "../../components/MessageBox";
+import MessageList from "../../components/MessageList";
+import MessageInput from "../../components/MessageInput";
 import { useLocation } from "react-router-dom"; // Add this line
 import { useState, useEffect } from "react";
 import queryString from "query-string";
 import { Message, UserPrivate, User } from "../interfaces";
 import SocketService from "../../services/Socket-service";
+import { Box } from "@mui/material";
 
 const ENDPOINT = "http://localhost:9001/";
 
 let SocketServiceInstance: SocketService;
+interface PrivateChatProps {
+  // Define any props you need for the component
+  destination: string | null;
+  name: string | null;
+}
 
-const PrivateChat: React.FC = () => {
+const PrivateChat: React.FC<PrivateChatProps> = ({ destination, name }) => {
   //usestate pour le nom et la chambre et le reste =============================================
   const location = useLocation(); // Add this line
   const [nom, setName] = useState<string>("");
-  const [users, setUsers] = useState<User[]>([]);
   const [message, setMessage] = useState<string>("");
   const [messages, setMessages] = useState<Message[]>([]);
   const [user, setUser] = useState<UserPrivate>();
-  const [destination, setDestination] = useState<string>("");
   //============================================================================================
 
   useEffect(() => {
@@ -34,37 +38,29 @@ const PrivateChat: React.FC = () => {
   }, []); // Exécuté une seule fois lors du montage du composant
 
   useEffect(() => {
-    const { name, destination } = queryString.parse(location.search) as {
-      name: string;
-      destination: string;
-    };
+    if (name !== null && destination !== null) {
+      setName(name);
+      setUser({
+        id: " ",
+        name: nom,
+        destination: null,
+      });
 
-    setDestination(destination);
-    setName(name);
-    setUser({
-      id: " ",
-      name: nom,
-      destination: destination,
-    });
-
-    SocketServiceInstance.joinPrivateChat(
-      name,
-      destination,
-      (error: string) => {
-        if (error) {
-          alert(error);
+      SocketServiceInstance.joinPrivateChat(
+        name,
+        destination,
+        (error: string) => {
+          if (error) {
+            alert(error);
+          }
         }
-      }
-    );
-  }, [location.search]);
+      );
+    }
+  }, []);
 
   useEffect(() => {
     SocketServiceInstance.listenOnPrivateMessage((message: Message) => {
       setMessages((messages) => [...messages, message]);
-    });
-
-    SocketServiceInstance.listenUsersActive((users: User[]) => {
-      setUsers(users);
     });
   }, []);
 
@@ -88,14 +84,26 @@ const PrivateChat: React.FC = () => {
   };
 
   return (
-    <div className="">
-      <MainMessage messages={messages}></MainMessage>
-      <MessageBox
-        message={message}
-        setMessage={setMessage}
-        sendMessage={sendMessage}
-      ></MessageBox>
-    </div>
+    <Box sx={{ height: "100%" }}>
+      <Box sx={{ height: "80%" }}>
+        <MessageList messages={messages} />
+      </Box>
+      <Box
+        sx={{
+          height: "20%",
+          alignItems: "center",
+          justifyContent: "center",
+          display: "flex",
+          width: "100%",
+        }}
+      >
+        <MessageInput
+          message={message}
+          setMessage={setMessage}
+          sendMessage={sendMessage}
+        />
+      </Box>
+    </Box>
   );
 };
 

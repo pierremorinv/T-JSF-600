@@ -1,7 +1,7 @@
 export interface UserPrivate {
   id: string;
   name: string;
-  destination: string;
+  destination: string | null;
 }
 
 export interface Message {

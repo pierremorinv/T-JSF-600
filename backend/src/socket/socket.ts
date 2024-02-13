@@ -77,7 +77,11 @@ export class ServerSocket {
      * It is used to join a room when a user connects
      * accepts user and callback as parameters and returns void
      */
-    socket.on("join", async (user: User, callback) => {
+    socket.emit("rooms", this.rooms); 
+    socket.emit("users", this.users); 
+    
+    socket.on("join", (user: User, callback) => {
+
       console.log("A user joined the room");
       console.log(user + " joined the room");
       //on vérifie si le nom d'utilisateur n'est pas déjà pris
