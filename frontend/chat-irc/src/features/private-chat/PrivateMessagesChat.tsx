@@ -7,6 +7,7 @@ import queryString from "query-string";
 import { Message, UserPrivate, User } from "../interfaces";
 import SocketService from "../../services/Socket-service";
 import { Box } from "@mui/material";
+import Commands from "../commands/Commands";
 
 const ENDPOINT = "http://localhost:9001/";
 
@@ -97,6 +98,7 @@ const PrivateChat: React.FC<PrivateChatProps> = ({ destination, name }) => {
           width: "100%",
         }}
       >
+        <Commands />
         <MessageInput
           message={message}
           setMessage={setMessage}
