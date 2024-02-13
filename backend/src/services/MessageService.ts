@@ -15,4 +15,7 @@ export default class MessageService {
   static async findMessagesByRoomId(roomId: number) {
     return await Message.findAll({ where: { roomId } });
   }
+  static async getAllMessages() {
+    return await Message.findAll();
+  }
 }

@@ -19,4 +19,7 @@ export default class RoomService {
       },
     });
   }
+  static async getAllRooms() {
+    return await Room.findAll();
+  }
 }

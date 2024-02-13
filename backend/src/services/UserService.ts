@@ -20,6 +20,10 @@ export default class UserService {
       await user.destroy();
     }
   }
+  static async findRoomsByUserId(userId: number) {
+    const user = await User.findByPk(userId, { include: ["Rooms"] });
+    return user?.Rooms;
+  }
 
   static async findUsersByRoom(roomId: number) {
     return await User.findAll({
@@ -29,5 +33,8 @@ export default class UserService {
         through: { attributes: [] }, // This will skip the UserRooms table in the output
       },
     });
+  }
+  static async getAllUsers() {
+    return await User.findAll();
   }
 }

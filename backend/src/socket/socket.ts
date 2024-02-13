@@ -33,6 +33,7 @@ export class ServerSocket {
   public io: Server;
   public users: User[] = [];
   public rooms: string[] = [];
+  public messages: Message[] = [];
 
   /*
    * The constructor of the server socket
@@ -57,8 +58,10 @@ export class ServerSocket {
      * It is used to start the listeners when a user connects to the server socket
      * use function startListeners to start the listeners
      */
+
     this.io.on("connect", this.StartListeners);
   }
+
   /**
    * accept socket as parameter and returns void
    * @param socket

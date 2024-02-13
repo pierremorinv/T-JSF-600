@@ -12,6 +12,7 @@ interface UserAttributes {
   id: number;
   date: Date;
   username: string;
+  Rooms?: Room[]; // Et cette ligne
 }
 
 interface UserCreationAttributes extends Optional<UserAttributes, "id"> {}
@@ -23,6 +24,7 @@ class User
   public id!: number;
   public date!: Date;
   public username!: string;
+  public Rooms?: Room[];
 }
 
 const initializeUser = (sequelize: Sequelize) => {
