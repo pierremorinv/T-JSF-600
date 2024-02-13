@@ -1,10 +1,11 @@
 module.exports = {
   development: {
-    username: 'niko',
-    password: 'rootroot',
-    database: 'chat',
-    host: '127.0.0.1',
-    dialect: 'mysql',
+    username: "root",
+    password: "foobarbaz",
+    database: "mysql", // change "database" to "mysql"
+    host: "127.0.0.1",
+    dialect: "mysql",
+    port: 3306,
   },
-  // Autres
+  // other environments
 };
