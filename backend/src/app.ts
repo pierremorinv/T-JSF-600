@@ -2,8 +2,7 @@ import { Application } from "express";
 import bodyParser from "body-parser";
 import cors from "cors";
 import express from "express";
-const db = require("./models");
-
+import db from "./models";
 /* initialisation de la class app qui va contenir le express normalement plus besoin de toucher */
 class App {
   public app: Application; // public app: express.Application type application

@@ -1,7 +1,9 @@
 // MessageService.ts
-import { Message } from "../models/Message";
-import { User } from "../models/User";
-import { Room } from "../models/Room";
+import db from "../models";
+
+const User = db.User;
+const Room = db.Room;
+const Message = db.Message;
 
 export default class MessageService {
   static async createMessage(message: any) {

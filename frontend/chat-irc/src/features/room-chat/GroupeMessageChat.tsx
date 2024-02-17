@@ -43,7 +43,7 @@ const GroupeChat: React.FC = () => {
     setName(name);
     setUser({
       id: " ",
-      name: nom,
+      username: nom,
       room: chambre,
     });
 
@@ -77,7 +77,6 @@ const GroupeChat: React.FC = () => {
 
   return (
     <div className="">
-      <MessageList messages={messages}></MessageList>
       <MessageInput
         message={message}
         setMessage={setMessage}

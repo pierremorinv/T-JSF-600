@@ -1,6 +1,6 @@
 export interface UserPrivate {
   id: string;
-  name: string;
+  username: string;
   destination: string | null;
 }
 
@@ -11,6 +11,6 @@ export interface Message {
 
 export interface User {
   id: string;
-  name: string;
+  username: string;
   room: string;
 }

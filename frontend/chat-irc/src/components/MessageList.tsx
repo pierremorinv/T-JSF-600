@@ -3,25 +3,12 @@ import { Message } from "../features/interfaces";
 import { Box, Typography } from "@mui/material";
 
 interface MessageListProps {
-  messages: Message[];
+  messages: Message[],
+  name: string | null;
 }
 
-const MessageList: React.FC<MessageListProps> = ({ messages }) => {
-  const messages2: Message[] = [
-    {
-      user: 'John Doe',
-      text: 'Hello, how are you?',
-    },
-    {
-      user: 'Jane Doe',
-      text: 'I am fine, thank you!',
-    },
-    {
-      user: 'John Doe',
-      text: 'Great to hear that.',
-    },
-  ];
-
+const MessageList: React.FC<MessageListProps> = ({ messages,name }) => {
+  console.log(messages)
   return (
     <Box
       sx={{
@@ -35,15 +22,15 @@ const MessageList: React.FC<MessageListProps> = ({ messages }) => {
         
       }}
     >
-      {messages2.length > 0 ? (
-        messages2.map((message, index) => (
+      {messages.length > 0 ? (
+        messages.map((message, index) => (
           <Box
             key={index}
             sx={{
               padding: "1rem",
               borderRadius: "1rem",
-              bgcolor: "grey.200",
-              alignSelf: message.user === "You" ? "flex-end" : "flex-start",
+              bgcolor: message.user === name ? "grey.200" : "grey.500",
+              alignSelf: message.user === name ? "flex-end" : "flex-start",
             }}
           >
             <Typography variant="subtitle1">{message.user}</Typography>

@@ -1,6 +1,6 @@
 interface User {
-    id: string;
-    name: string;
+    id: string | null | undefined;
+    username: string;
     room: string | null | undefined;
 }
   

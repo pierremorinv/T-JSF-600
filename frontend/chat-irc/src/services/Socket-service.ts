@@ -42,6 +42,23 @@ class SocketService {
     }
   }
   /**
+   * @param name 
+   * @param callback join 
+   * @returns void
+   * @description
+   * This method is used to join a chat.
+   * It is used to join a chat when a user connects to the server socket
+   */
+  public joinChat(name: string, callback: (data: any) => void) {  
+    console.log("join chat func")
+    console.log(name)
+    this.socket.emit("join", { id: " ", username : name, room: null }, (error: string) => {
+      if (error) {
+        callback(error);
+      }
+    });
+  }
+  /**
    * @param name string
    * @param destination string
    * @returns void
@@ -55,7 +72,7 @@ class SocketService {
   ) {
     this.socket.emit(
       "joinPrivate",
-      { id: " ", name: name, destination: destination },
+      { id: " ", username: name, destination: destination },
       (error: string) => {
         if (error) {
           callback(error);
@@ -77,8 +94,8 @@ class SocketService {
     callback: (data: any) => void
   ) {
     this.socket.emit(
-      "join",
-      { id: " ", name: name, room: room },
+      "joinRoom",
+      { id: " ", username: name, room: room },
       (error: string) => {
         if (error) {
           callback(error);
@@ -123,7 +140,17 @@ class SocketService {
    * It is used to listen for active users when a user connects to the server socket
    */
   public listenUsersActive(callback: (data: any) => void) {
-    this.socket.on("users", (data: any) => {
+    this.socket.on("allUsers", (data: any) => {
+      callback(data);
+    });
+  }
+  public listenUserConnected(callback: (data: any) => void) {
+    this.socket.on("userComeOnline", (data: any) => {
+      callback(data);
+    });
+  }
+  public listenRooms(callback: (data: any) => void) {
+    this.socket.on("rooms", (data: any) => {
       callback(data);
     });
   }
