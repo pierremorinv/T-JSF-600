@@ -6,6 +6,9 @@ import Message from "../interfaces/Message";
 import UserService from "../services/UserService";
 import RoomService from "../services/RoomService";
 import MessageService from "../services/MessageService";
+import { RoomAttributes as Room } from "../models/Room";
+import { any } from "bluebird";
+import MessageServicePrivate from "../services/MessagePrivateService";
 
 /*
  * Use of singleton pattern to avoid multiple instances of the server socket
@@ -32,7 +35,7 @@ export class ServerSocket {
    */
   public io: Server;
   public users: User[] = [];
-  public rooms: string[] = [];
+  public rooms: Room[] = [];
   public messages: Message[] = [];
 
   /*
@@ -77,43 +80,90 @@ export class ServerSocket {
      * It is used to join a room when a user connects
      * accepts user and callback as parameters and returns void
      */
-    socket.emit("rooms", this.rooms); 
-    socket.emit("users", this.users); 
-    
-    socket.on("join", (user: User, callback) => {
 
-      console.log("A user joined the room");
-      console.log(user + " joined the room");
+    socket.on("join", async (user: User, callback) => {
+      console.log('join')
+      console.log("A user joined the chat");
+      console.log(user);
+      console.log(user.username + " joined the chat");
       //on vérifie si le nom d'utilisateur n'est pas déjà pris
-      const existingUser = await UserService.findUserByName(user.name);
+
+      const existingUser = await UserService.findUserByName(user.username);
       if (existingUser) {
+        console.log("Username is taken");
         return callback("Username is taken");
       }
       //on ajoute l'utilisateur à la liste des users
       user.id = socket.id;
       await UserService.createUser(user);
       this.users.push(user);
-      if (user.room) {
-        //socket join is for joining a room in socket.io
-        socket.join(user.room);
+      this.rooms = await RoomService.getAllRooms();
+      this.io.emit("rooms", this.rooms);
+
+      this.users = (await UserService.getAllUsers()).map((user: any) => ({
+        id: user.id.toString(), // convert `id` to string
+        username: user.username, // assuming `name` should be `username` from the model
+        room: null, // or some default value, since `room` does not exist in the model
+      }));
+      this.rooms = (await RoomService.getAllRooms()).map((room: any) => ({
+        id: room.id.toString(), // convert `id` to string
+        name: room.name, // assuming `name` should be `username` from the model
+        date: room.createdAt, // or some default value, since `room` does not exist in the model
+      }));
+
+      socket.emit("allUsers", this.users);
+      socket.emit("allRooms", this.rooms);
+
+      this.io.emit("userComeOnline", user);
+      callback();
+    });
+
+    //==================================================================================
+
+    socket.on("joinRoom", async (user: User, callback) => {
+      console.log(user)
+      console.log("A user joined the room");
+      console.log(user + " joined the room");
+      //on vérifie si le nom d'utilisateur n'est pas déjà pris
+      const existingUser = await UserService.findUserByName(user.username);
+      if (
+        !existingUser ||
+        user.room === undefined ||
+        user.room === "" ||
+        user.room === null ||
+        user.id === undefined ||
+        user.id === "" ||
+        user.id === null
+      ) {
+        return callback(
+          "Error: Username is not found or room is not found or user id is not found"
+        );
       }
+      let room = await RoomService.findRoomByName(user.room);
+      console.log("room");
+
+      if (!room) {
+        room = await RoomService.createRoom({ name: user.room });
+        this.io.emit("newRoom", room);
+      }
+      socket.join(user.room);
+
       //on emet un evenement au client maintenant de le recevoir
       socket.emit("message", {
         user: "admin",
-        text: `${user.name}, welcome to room ${user.room}`,
+        text: `${user.username}, welcome to room ${user.room}`,
       });
       //on emet un evenement à tous les clients sauf celui qui vient de se connecter
       if (user.room) {
         socket.broadcast.to(user.room).emit("message", {
           user: "admin",
-          text: `${user.name}, has joined!`,
+          text: `${user.username}, has joined!`,
         });
         //this io .to is for sending a message to a room in socket.io and emit is for sending a message to all the clients in the room
         this.io.to(user.room).emit("users", this.users);
       }
-
       socket.on("sendMessage", (message: string, callback) => {
-        this.roomMessage(socket, message, callback);
+        this.roomMessage(socket, message, room, callback);
       });
 
       callback();
@@ -127,16 +177,20 @@ export class ServerSocket {
      */
     socket.on("joinPrivate", async (user: UserPrivate, callback) => {
       console.log("User joined the private room");
-      console.log(user + " joined the private room");
+      console.log(user);
+      console.log(user.username + " joined the private room");
       //on vérifie si le nom d'utilisateur n'est pas déjà pris
-      const existingUser = await UserService.findUserByName(user.name);
-      if (existingUser) {
-        return callback("Username is taken");
+      const existingUser = await UserService.findUserByName(user.username);
+      if (
+        !existingUser ||
+        user.destination === undefined ||
+        user.destination === "" ||
+        user.destination === null
+      ) {
+        return callback("ERROR: Username is not found");
       }
       //on ajoute l'utilisateur à la liste des users
-      user.id = socket.id;
       user.room = undefined;
-      this.users.push(user);
       callback();
     });
     //socket qui ecoute les envoies du message pour le diffuser à un seul utilisateur
@@ -157,15 +211,25 @@ export class ServerSocket {
   roomMessage = async (
     socket: Socket,
     message: string,
+    room: any,
     callback: () => void
   ) => {
+    console.log("roomMessage");
+    console.log(room);
+    console.log(message);
     const user = this.users.find((user) => user.id === socket.id);
+    console.log(user);
     if (user) {
-      if (user.room) {
+      if (room) {
         this.io
-          .to(user.room)
-          .emit("message", { user: user.name, text: message });
-        await MessageService.createMessage({ user: user.name, text: message });
+          .to(room.name)
+          .emit("message", { user: user.username, text: message });
+        const messageToSave = {
+          userId: user.id,
+          text: message,
+          roomId: room.id,
+        };
+        await MessageService.createMessage(messageToSave);
       }
     }
     callback();
@@ -185,18 +249,16 @@ export class ServerSocket {
     callback: (error: any, data: any) => void,
     destination: string
   ) => {
-    const user: User | undefined = this.users.find(
-      (user) => user.id === socket.id
-    );
+    const user: any = await UserService.findUserById(socket.id);
+    console.log("user chaaaat");
+    console.log(user);
 
     if (!user) {
       // If no user is found with the given socket ID, pass an error to the callback
       return callback("No user found with the given id", null);
     }
 
-    const userDestination: User | undefined = this.users.find(
-      (user) => user.name === destination
-    );
+    const userDestination: any = await UserService.findUserByName(destination);
 
     if (!userDestination) {
       // If no user is found with the given name, pass an error to the callback
@@ -204,18 +266,20 @@ export class ServerSocket {
     }
 
     // Emit an event to the client
-    this.io
-      .to(userDestination?.id)
-      .emit("privateMessage", { user: user?.name, text: message });
+    if (userDestination?.id !== undefined && userDestination?.id !== null)
+      this.io
+        .to(userDestination?.id)
+        .emit("privateMessage", { user: user?.username, text: message });
 
     const messageToSave = {
-      user: user.name,
+      userId: user.id,
+      userIdDest: userDestination.id,
       text: message,
     };
-    await MessageService.createMessage(messageToSave);
+    await MessageServicePrivate.createMessage(messageToSave);
 
     // If there's no error, pass null as the first argument to the callback
-    callback(null, messageToSave);
+    callback(null, { user: user.username, text: message });
   };
 
   // ======================  disconnect user ======================
@@ -234,7 +298,7 @@ export class ServerSocket {
     if (user.room) {
       this.io
         .to(user.room)
-        .emit("message", { user: "Admin", text: `${user.name} has left.` });
+        .emit("message", { user: "Admin", text: `${user.username} has left.` });
       this.io.to(user.room).emit("roomData", {
         room: user.room,
         users: this.users.filter((user) => user.room === user.room),

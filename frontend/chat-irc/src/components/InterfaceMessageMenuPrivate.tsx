@@ -27,8 +27,8 @@ const InterfaceMessagePrivate :  React.FC<InterfaceMessagePrivateProps>  = ({use
       <Grid item sx={{marginTop : "15rem"}}>
         <Stack spacing={1}>
           {users.map((user,index) => (
-            <Button key={index} variant="outlined" onClick={() => handAddDestination(user.name)}>
-              {user.name}
+            <Button key={index} variant="outlined" onClick={() => handAddDestination(user.username)}>
+              {user.username}
             </Button>
           ))}
         </Stack>

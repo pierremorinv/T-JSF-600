@@ -1,55 +1,53 @@
+'use strict';
+
 import {
-  Model,
-  Optional,
-  DataTypes,
-  BelongsToMany,
-  Sequelize,
-} from "sequelize";
-import { User } from "./User";
+  Model
+} from 'sequelize';
 
-interface RoomAttributes {
+export interface RoomAttributes {
   id: number;
-  date: Date;
   name: string;
+  date: Date;
 }
 
-interface RoomCreationAttributes extends Optional<RoomAttributes, "id"> {}
-
-class Room
-  extends Model<RoomAttributes, RoomCreationAttributes>
-  implements RoomAttributes
-{
-  public id!: number;
-  public date!: Date;
-  public name!: string;
-}
-
-const initializeRoom = (sequelize: Sequelize) => {
-  Room.init(
-    {
-      id: {
-        type: DataTypes.INTEGER,
-        primaryKey: true,
-        autoIncrement: true,
-      },
-      date: {
-        type: DataTypes.DATE,
-        allowNull: false,
-      },
-      name: {
-        type: DataTypes.STRING,
-        allowNull: false,
-      },
-    },
-    {
-      tableName: "rooms",
-      sequelize,
+const Room = (sequelize: any, DataTypes: any) => {
+  class Room extends Model<RoomAttributes> 
+  implements RoomAttributes {
+    /**
+     * Helper method for defining associations.
+     * This method is not a part of Sequelize lifecycle.
+     * The `models/index` file will call this method automatically.
+     */
+    id!: number;
+    name!: string;
+    date!: Date;
+    static associate(models: any) {
+      // define association here
+      Room.belongsToMany(models.User, { through: "UserRooms", as: "Users" });
     }
-  );
+  };
+  Room.init({
+    id: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+      primaryKey: true,
+      autoIncrement: true,  
+    },
+    name: {
+      type: DataTypes.STRING,
+      allowNull: false
+    },
+    date: {
+      type: DataTypes.DATE,
+      allowNull: false,
+      defaultValue: DataTypes.NOW
+    }
+  }, {
+    sequelize,
+    tableName : 'rooms',
+    modelName: 'Room',
+  });
+  return Room;
 };
 
-const associateRoom = () => {
-  Room.belongsToMany(User, { through: "UserRooms", as: "Users" });
-};
-
-export { Room, initializeRoom, associateRoom };
+module.exports = Room;

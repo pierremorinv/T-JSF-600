@@ -2,18 +2,17 @@
 
 module.exports = {
   up: async (queryInterface, Sequelize) => {
-    await queryInterface.createTable("rooms", {
+    await queryInterface.createTable("users", {
       id: {
         allowNull: false,
-        autoIncrement: true,
         primaryKey: true,
-        type: Sequelize.INTEGER,
+        type: Sequelize.STRING,
       },
       date: {
         allowNull: false,
         type: Sequelize.DATE,
       },
-      name: {
+      username: {
         allowNull: false,
         type: Sequelize.STRING,
       },
@@ -28,6 +27,6 @@ module.exports = {
     });
   },
   down: async (queryInterface, Sequelize) => {
-    await queryInterface.dropTable("rooms");
+    await queryInterface.dropTable("users");
   },
 };

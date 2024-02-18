@@ -5,6 +5,9 @@ import { Message, UserPrivate, User } from "../features/interfaces";
 import SocketService from "../services/Socket-service";
 import PrivateChat from "../features/private-chat/PrivateMessagesChat";
 import InterfaceMessagePrivate from "../components/InterfaceMessageMenuPrivate";
+import { useLocation } from "react-router";
+import { useNavigate } from "react-router-dom";
+
 //================================================================================================
 import Avatar from "@mui/material/Avatar";
 import Button from "@mui/material/Button";
@@ -19,6 +22,7 @@ import Grid from "@mui/material/Grid";
 import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
 import Typography from "@mui/material/Typography";
 import { createTheme, ThemeProvider } from "@mui/material/styles";
+
 //=====================================================================================================
 
 const ENDPOINT = "http://localhost:9001/";
@@ -26,14 +30,22 @@ const ENDPOINT = "http://localhost:9001/";
 let SocketServiceInstance: SocketService;
 
 const PrivateMainPage: React.FC = () => {
+  const location = useLocation(); // Add this line
+  const navigate = useNavigate();
   //usestate pour le nom et la chambre et le reste =============================================
-  const [nom, setName] = useState<string>("");
+  const [name, setName] = useState<string>("");
   const [users, setUsers] = useState<User[]>([]);
   const [user, setUser] = useState<UserPrivate>();
   const [destination, setDestination] = useState<string | null>(null);
   //============================================================================================
   useEffect(() => {
     console.log("useffect socket");
+    const params = new URLSearchParams(location.search);
+    console.log(params);
+    const nameParam = params.get("name");
+    console.log(nameParam);
+
+    if (nameParam) setName(nameParam);
     // Connexion initiale au socket
     SocketServiceInstance = SocketService.getInstanceIO();
 
@@ -43,17 +55,31 @@ const PrivateMainPage: React.FC = () => {
     };
   }, []); // Exécuté une seule fois lors du montage du composant
 
-
   useEffect(() => {
-    SocketServiceInstance.listenUsersActive((users: User[]) => {
-      setUsers(users);
-      console.log(users);
-    });
-  }, []);
+    if (name != "" && name != null) {
+      console.log("useffect join chat");
+      SocketServiceInstance.joinChat(name, (error: string) => {
+        if (error) {
+          console?.log(error);
+          alert(error);
+          navigate("/");
+        }
+      });
+      SocketServiceInstance.listenUsersActive((users: User[]) => {
+        setUsers(users);
+        console.log(users);
+      });
+      SocketServiceInstance.listenUserConnected((user: User) => {
+        setUsers((users) => [...users, user]);
+        console.log(user);
+      });
+    }
+  }, [name]);
 
-  const handAddDestination = (name: string) => {  
+  const handAddDestination = (name: string) => {
     setDestination(name);
-  }
+    console.log("destination : " + name);
+  };
 
   return (
     <Grid container component="main" sx={{ height: "100vh" }}>
@@ -80,10 +106,13 @@ const PrivateMainPage: React.FC = () => {
                 : t.palette.grey[900],
           }}
         >
-          <InterfaceMessagePrivate users={users} handAddDestination={handAddDestination} />
+          <InterfaceMessagePrivate
+            users={users}
+            handAddDestination={handAddDestination}
+          />
         </Box>
         <Box sx={{ width: "60%" }}>
-          <PrivateChat destination={destination} name={nom} />
+          <PrivateChat destination={destination} name={name} />
         </Box>
       </Grid>
     </Grid>

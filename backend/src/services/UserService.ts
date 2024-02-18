@@ -1,40 +1,48 @@
-import { User } from "../models/User";
-import { Room } from "../models/Room";
+import User from "../interfaces/User";
+import db from "../models";
 
 export default class UserService {
+  
   static async findUserByName(username: string) {
-    return await User.findOne({ where: { username } });
+    if (!username) {
+      throw new Error('Username is not defined');
+    }
+    console.log("findUserByName");
+    console.log(db.User);
+    return await db.User.findOne({ where: { username } });
   }
 
-  static async findUserById(id: number) {
-    return await User.findOne({ where: { id } });
+  static async findUserById(id: string) {
+    return await db.User.findOne({ where: { id } });
   }
 
-  static async createUser(user: any) {
-    return await User.create(user);
+  static async createUser(user: User) {
+    console.log("createUser");
+    console.log(user); 
+    return await db.User.create(user);
   }
 
   static async deleteUserById(id: number) {
-    const user = await User.findOne({ where: { id } });
+    const user = await db.User.findOne({ where: { id } });
     if (user) {
       await user.destroy();
     }
   }
   static async findRoomsByUserId(userId: number) {
-    const user = await User.findByPk(userId, { include: ["Rooms"] });
+    const user = await db.User.findByPk(userId, { include: ["Rooms"] });
     return user?.Rooms;
   }
 
-  static async findUsersByRoom(roomId: number) {
-    return await User.findAll({
+  /*static async findUsersByRoom(roomId: number) {
+    return await db.User.findAll({
       include: {
         model: Room,
         where: { id: roomId },
         through: { attributes: [] }, // This will skip the UserRooms table in the output
       },
     });
-  }
+  }*/
   static async getAllUsers() {
-    return await User.findAll();
+    return await db.User.findAll();
   }
 }

@@ -1,5 +1,7 @@
-import { Room } from "../models/Room";
-import { User } from "../models/User";
+import db from "../models";
+
+const User = db.User
+const Room = db.Room
 
 export default class RoomService {
   static async createRoom(room: any) {
@@ -8,6 +10,10 @@ export default class RoomService {
 
   static async findRoomById(id: number) {
     return await Room.findOne({ where: { id } });
+  }
+
+  static async findRoomByName(name: string) {
+    return await Room.findOne({ where: { name } });
   }
 
   static async findUsersInRoom(roomId: number) {

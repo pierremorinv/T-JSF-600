@@ -3,7 +3,6 @@ import MessageList from "../../components/MessageList";
 import MessageInput from "../../components/MessageInput";
 import { useLocation } from "react-router-dom"; // Add this line
 import { useState, useEffect } from "react";
-import queryString from "query-string";
 import { Message, UserPrivate, User } from "../interfaces";
 import SocketService from "../../services/Socket-service";
 import { Box } from "@mui/material";
@@ -19,7 +18,6 @@ interface PrivateChatProps {
 
 const PrivateChat: React.FC<PrivateChatProps> = ({ destination, name }) => {
   //usestate pour le nom et la chambre et le reste =============================================
-  const location = useLocation(); // Add this line
   const [nom, setName] = useState<string>("");
   const [message, setMessage] = useState<string>("");
   const [messages, setMessages] = useState<Message[]>([]);
@@ -27,10 +25,8 @@ const PrivateChat: React.FC<PrivateChatProps> = ({ destination, name }) => {
   //============================================================================================
 
   useEffect(() => {
-    console.log("useffect socket");
     // Connexion initiale au socket
     SocketServiceInstance = SocketService.getInstanceIO();
-
     // Nettoyage : fermer la connexion lorsque le composant est démonté
     return () => {
       SocketServiceInstance.closeInstanceIO();
@@ -42,8 +38,8 @@ const PrivateChat: React.FC<PrivateChatProps> = ({ destination, name }) => {
       setName(name);
       setUser({
         id: " ",
-        name: nom,
-        destination: null,
+        username: nom,
+        destination: destination,
       });
 
       SocketServiceInstance.joinPrivateChat(
@@ -52,17 +48,17 @@ const PrivateChat: React.FC<PrivateChatProps> = ({ destination, name }) => {
         (error: string) => {
           if (error) {
             alert(error);
+            console.error(error);
           }
         }
       );
+      SocketServiceInstance.listenOnPrivateMessage((message: Message) => {
+        setMessages((messages) => [...messages, message]);
+        console.log(message);
+      });
     }
-  }, []);
+  }, [destination]);
 
-  useEffect(() => {
-    SocketServiceInstance.listenOnPrivateMessage((message: Message) => {
-      setMessages((messages) => [...messages, message]);
-    });
-  }, []);
 
   const sendMessage = (event: React.FormEvent) => {
     event.preventDefault();
@@ -86,7 +82,7 @@ const PrivateChat: React.FC<PrivateChatProps> = ({ destination, name }) => {
   return (
     <Box sx={{ height: "100%" }}>
       <Box sx={{ height: "80%" }}>
-        <MessageList messages={messages} />
+        <MessageList messages={messages} name={name} />
       </Box>
       <Box
         sx={{

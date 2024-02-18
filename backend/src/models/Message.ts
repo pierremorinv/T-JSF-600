@@ -1,58 +1,66 @@
-import { Model, Optional } from "sequelize";
+'use strict';
 
-interface MessageAttributes {
+import {
+  Model
+} from 'sequelize';
+
+export interface MessageAttributes {
   id: number;
   date: Date;
   text: string;
-  userId: number; // Ajout de la clé étrangère userId
-  roomId: number; // Ajout de la clé étrangère roomId
+  userId: number;
+  roomId: number;
 }
 
-interface MessageCreationAttributes extends Optional<MessageAttributes, "id"> {}
-
-class Message
-  extends Model<MessageAttributes, MessageCreationAttributes>
-  implements MessageAttributes
-{
-  public id!: number;
-  public date!: Date;
-  public text!: string;
-  public userId!: number; // Ajout de la clé étrangère userId
-  public roomId!: number; // Ajout de la clé étrangère roomId
-}
-
-module.exports = (sequelize: any, DataTypes: any) => {
-  Message.init(
-    {
-      id: {
-        type: DataTypes.INTEGER,
-        primaryKey: true,
-        autoIncrement: true,
-      },
-      date: {
-        type: DataTypes.DATE,
-        allowNull: false,
-      },
-      text: {
-        type: DataTypes.STRING,
-        allowNull: false,
-      },
-      userId: {
-        // Ajout de la clé étrangère userId
-        type: DataTypes.INTEGER,
-        allowNull: false,
-      },
-      roomId: {
-        // Ajout de la clé étrangère roomId
-        type: DataTypes.INTEGER,
-        allowNull: false,
-      },
-    },
-    {
-      tableName: "messages",
-      sequelize,
+const Message = (sequelize: any, DataTypes: any) => {
+  class Message extends Model<MessageAttributes> 
+  implements MessageAttributes {
+    /**
+     * Helper method for defining associations.
+     * This method is not a part of Sequelize lifecycle.
+     * The `models/index` file will call this method automatically.
+     */
+    id!: number;
+    date!: Date;
+    text!: string;
+    userId!: number;
+    roomId!: number;
+    static associate(models: any) {
+      // define association here
+      Message.belongsTo(models.User, { as: "User", foreignKey: "userId" });
+      Message.belongsTo(models.Room, { as: "Room", foreignKey: "roomId" });
     }
-  );
+  };
+  Message.init({
+    id: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+      primaryKey: true,
+      autoIncrement: true
+    },
+    date: {
+      type: DataTypes.DATE,
+      allowNull: false,
+      defaultValue: DataTypes.NOW
+    },
+    text: {
+      type: DataTypes.STRING,
+      allowNull: false
+    },
+    userId: {
+      type: DataTypes.INTEGER,
+      allowNull: false
+    },
+    roomId: {
+      type: DataTypes.INTEGER,
+      allowNull: false
+    }
+  }, {
+    sequelize,
+    tableName : 'messages',
+    modelName: 'Message',
+  });
+  return Message;
 };
 
-export { Message };
+module.exports = Message;

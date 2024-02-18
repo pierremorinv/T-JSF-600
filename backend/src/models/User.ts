@@ -1,59 +1,56 @@
+'use strict';
+
 import {
-  Model,
-  Optional,
-  DataTypes,
-  BelongsToMany,
-  Sequelize,
-} from "sequelize";
-import { Message } from "./Message";
-import { Room } from "./Room";
+  Model, UUIDV4
+} from 'sequelize';
 
-interface UserAttributes {
-  id: number;
-  date: Date;
+export interface UserAttributes {
+  id: string;
   username: string;
-  Rooms?: Room[]; // Et cette ligne
+  date: Date;
 }
 
-interface UserCreationAttributes extends Optional<UserAttributes, "id"> {}
-
-class User
-  extends Model<UserAttributes, UserCreationAttributes>
-  implements UserAttributes
-{
-  public id!: number;
-  public date!: Date;
-  public username!: string;
-  public Rooms?: Room[];
-}
-
-const initializeUser = (sequelize: Sequelize) => {
-  User.init(
-    {
-      id: {
-        type: DataTypes.INTEGER,
-        primaryKey: true,
-        autoIncrement: true,
-      },
-      date: {
-        type: DataTypes.DATE,
-        allowNull: false,
-      },
-      username: {
-        type: DataTypes.STRING,
-        allowNull: false,
-      },
-    },
-    {
-      tableName: "users",
-      sequelize,
+const User = (sequelize: any, DataTypes: any) => {
+  class User extends Model<UserAttributes> 
+  implements UserAttributes {
+    /**
+     * Helper method for defining associations.
+     * This method is not a part of Sequelize lifecycle.
+     * The `models/index` file will call this method automatically.
+     */
+    id!: string;
+    username!: string;
+    date!: Date;
+    static associate(models: any) {
+      // define association here
+      User.hasMany(models.Message, { as: "Messages", foreignKey: "userId" });
+      User.hasMany(models.MessagePrivate, {as : "MessagePrivate", foreignKey: 'userId' });
+      User.belongsToMany(models.Room, { through: "UserRooms", as: "Rooms" });
     }
-  );
+  };
+  User.init({
+    id: {
+      type: DataTypes.STRING,
+      allowNull: false,
+      primaryKey: true
+    },
+    username: {
+      type: DataTypes.STRING,
+      allowNull: false
+    },
+    date: {
+      type: DataTypes.DATE,
+      allowNull: false,
+      defaultValue: DataTypes.NOW
+
+    }
+  }, {
+    sequelize,
+    tableName : 'users',
+    modelName: 'User',
+  });
+  return User;
 };
 
-const associateUser = () => {
-  User.hasMany(Message, { as: "Messages", foreignKey: "userId" });
-  User.belongsToMany(Room, { through: "UserRooms", as: "Rooms" });
-};
 
-export { User, initializeUser, associateUser };
+module.exports = User;

@@ -31,6 +31,12 @@ class SocketService {
     }
     return SocketService.instance;
   }
+
+  public static updateInstanceIO(): void {
+    if (SocketService.instance) {
+      SocketService.instance = new SocketService();
+    }
+  }
   /**
    * @returns void
    * @description
@@ -40,6 +46,28 @@ class SocketService {
     if (this.socket) {
       this.socket.close();
     }
+  }
+  /**
+   * @param name
+   * @param callback join
+   * @returns void
+   * @description
+   * This method is used to join a chat.
+   * It is used to join a chat when a user connects to the server socket
+   */
+  public joinChat(name: string, callback: (data: any) => void) {
+    console.log("join chaaat requete service");
+    console.log(name);
+    this.socket.emit(
+      "join",
+      { id: " ", username: name, room: null },
+      (error: string) => {
+        if (error) {
+          console.log(error)
+          callback(error);
+        }
+      }
+    );
   }
   /**
    * @param name string
@@ -53,9 +81,11 @@ class SocketService {
     destination: string,
     callback: (data: any) => void
   ) {
+    console.log("join private chat requete service");
+    console.log("hihihihihih")
     this.socket.emit(
       "joinPrivate",
-      { id: " ", name: name, destination: destination },
+      { id: " ", username: name, destination: destination },
       (error: string) => {
         if (error) {
           callback(error);
@@ -76,9 +106,10 @@ class SocketService {
     room: string,
     callback: (data: any) => void
   ) {
+    console.log("join group chat requete service");
     this.socket.emit(
-      "join",
-      { id: " ", name: name, room: room },
+      "joinRoom",
+      { id: " ", username: name, room: room },
       (error: string) => {
         if (error) {
           callback(error);
@@ -123,7 +154,23 @@ class SocketService {
    * It is used to listen for active users when a user connects to the server socket
    */
   public listenUsersActive(callback: (data: any) => void) {
-    this.socket.on("users", (data: any) => {
+    this.socket.on("allUsers", (data: any) => {
+      callback(data);
+    });
+  }
+  public listenUserConnected(callback: (data: any) => void) {
+    this.socket.on("userComeOnline", (data: any) => {
+      callback(data);
+    });
+  }
+  public listenRooms(callback: (data: any) => void) {
+    this.socket.on("allRooms", (data: any) => {
+      console.log(data);
+      callback(data);
+    });
+  }
+  public roomCreated(callback: (data: any) => void) {
+    this.socket.on("newRoom", (data: any) => {
       callback(data);
     });
   }
@@ -150,14 +197,25 @@ class SocketService {
   }
 
   /**
-   * @param message 
-   * @param callback 
+   * @param message
+   * @param callback
    * @returns void
    * @description
    * This method is used to send a message to a room.
    */
-  public sendRoomMessage(message: string,callback : () => void){
-    this.socket.emit("sendMessage", message, () => callback());
+  public sendRoomMessage(
+    message: string,
+    callback: (error: any | null, message: Message | null) => void
+  ) {
+    console.log("send message service");
+    console.log(message);
+    this.socket.emit(
+      "sendMessage",
+      message,
+      (error: any | null, message: Message | null) => {
+        callback(error, message);
+      }
+    );
   }
 }
 
