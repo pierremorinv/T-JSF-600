@@ -63,7 +63,7 @@ class SocketService {
       { id: " ", username: name, room: null },
       (error: string) => {
         if (error) {
-          console.log(error)
+          console.log(error);
           callback(error);
         }
       }
@@ -82,7 +82,7 @@ class SocketService {
     callback: (data: any) => void
   ) {
     console.log("join private chat requete service");
-    console.log("hihihihihih")
+    console.log("hihihihihih");
     this.socket.emit(
       "joinPrivate",
       { id: " ", username: name, destination: destination },
@@ -216,6 +216,11 @@ class SocketService {
         callback(error, message);
       }
     );
+  }
+  public deleteRoom(room: string, callback: (error: any) => void) {
+    this.socket.emit("deleteRoom", room, (error: any) => {
+      callback(error);
+    });
   }
 }
 
