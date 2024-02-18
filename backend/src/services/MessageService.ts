@@ -7,6 +7,7 @@ const Message = db.Message;
 
 export default class MessageService {
   static async createMessage(message: any) {
+    console.log("message", message);
     return await Message.create(message);
   }
 

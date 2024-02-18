@@ -9,6 +9,12 @@ export interface Message {
   text: string;
 }
 
+export interface Room {
+  id: number;
+  name: string;
+  date: Date;
+}
+
 export interface User {
   id: string;
   username: string;

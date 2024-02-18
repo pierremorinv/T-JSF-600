@@ -30,7 +30,8 @@ const Room = (sequelize: any, DataTypes: any) => {
     id: {
       type: DataTypes.INTEGER,
       allowNull: false,
-      primaryKey: true
+      primaryKey: true,
+      autoIncrement: true,  
     },
     name: {
       type: DataTypes.STRING,
@@ -38,7 +39,8 @@ const Room = (sequelize: any, DataTypes: any) => {
     },
     date: {
       type: DataTypes.DATE,
-      allowNull: false
+      allowNull: false,
+      defaultValue: DataTypes.NOW
     }
   }, {
     sequelize,
